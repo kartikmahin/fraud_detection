@@ -8,6 +8,55 @@ A complete end-to-end production-ready deep learning project for detecting fraud
 - **API Health Check**: [https://fraud-detection-yda0.onrender.com/health](https://fraud-detection-yda0.onrender.com/health)
 - **Interactive Swagger Docs**: [https://fraud-detection-yda0.onrender.com/docs](https://fraud-detection-yda0.onrender.com/docs)
 
+## Unified LightGBM Pipeline (New)
+
+In addition to the PyTorch + React deployment above, the repository now ships a
+**leak-free, single-artifact LightGBM pipeline** with a Streamlit dashboard and a
+dedicated FastAPI service. The two stacks are independent: the React app keeps
+using the pre-trained PyTorch models, while the new stack is used by the
+Streamlit UI and the CLI.
+
+### What is included
+
+| Piece | File | Purpose |
+|-------|------|---------|
+| Pipeline | `src/preprocessing.py` | Imputation + `OneHotEncoder(handle_unknown="ignore")` + scaling + optional SMOTE + LightGBM + `CalibratedClassifierCV`, wrapped in one object |
+| Training | `src/train_model.py` | `python -m src.train_model` trains and saves `models/fraud_pipeline.joblib` |
+| Evaluation | `src/evaluate.py` | Writes real metrics, confusion-matrix counts and ROC/PR curves to `models/metrics.json` |
+| ML API | `api/ml_api.py` | Loads the pipeline once (lifespan) and serves `/predict`, `/batch-predict`, `/health`, `/metrics` |
+| Dashboard | `streamlit_app.py` | Plotly ROC/PR charts, cost-impact slider, SHAP explanations, CSV batch scoring |
+| Tests | `tests/test_pipeline.py`, `tests/test_ml_api.py` | Unseen-category safety, probability range, API schema validation |
+| Containers | `Dockerfile`, `docker-compose.yml` | FastAPI + Streamlit with one command |
+
+### Quick start (new stack)
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Train the pipeline (creates models/fraud_pipeline.joblib + models/metrics.json)
+python -m src.train_model
+
+# 3. Run the ML API
+uvicorn api.ml_api:app --reload --port 8001
+
+# 4. Run the Streamlit dashboard (API_URL defaults to http://localhost:8001)
+streamlit run streamlit_app.py
+```
+
+Or run both services with Docker:
+
+```bash
+docker compose up --build
+# Streamlit: http://localhost:8501
+# FastAPI:   http://localhost:8001/docs
+```
+
+> **Why torch is still in `requirements.txt`:** the deployed React frontend
+> loads the pre-trained PyTorch MLP/LSTM weights in `models/*.pt`. The new
+> LightGBM pipeline itself does not require torch. If you retire the React
+> deployment, remove the `torch` line and the `.pt` artifacts.
+
 ## Key Features
 
 - **Instant Zero-Retrain Inference** — Pre-trained deep learning weights are bundled and auto-loaded on backend startup
@@ -15,7 +64,7 @@ A complete end-to-end production-ready deep learning project for detecting fraud
 - **PyTorch Deep Neural Networks** — FraudDetectorNet (MLP) & FraudLSTMNet (LSTM)
 - **FastAPI REST API** with CORS for React frontend integration
 - **React + Vite web interface** with dark mode and comparative dashboard
-- **Comprehensive test suite** (97 unit tests)
+- **Comprehensive test suite** (112 unit tests)
 - **Class-weighted BCE loss** for handling imbalanced data
 - **RobustScaler** for feature normalization
 

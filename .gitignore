@@ -1,5 +1,6 @@
 .env
 .venv
+.venv/
 venv/
 env/
 __pycache__/
@@ -45,13 +46,18 @@ dist/
 .vscode/
 
 # Project specifics
-# Allow pre-trained models to be committed for instant zero-retrain web deployment
-!models/*.pkl
+# Large model binaries stay out of Git and future archives.
+# Train locally with: python -m src.train_model
+models/*.joblib
+models/*.pkl
+
+# Pre-trained PyTorch weights remain committed so the deployed React
+# frontend can load them without a retrain.
 !models/*.pt
 !models/*.json
+
 data/*.csv
 data/*.json
 !data/.gitkeep
 nul
 complaints.json
-

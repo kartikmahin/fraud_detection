@@ -12,6 +12,7 @@ import os
 import json
 import pickle
 from datetime import datetime
+from pathlib import Path
 
 from .pytorch_model import (
     FraudDetectorNet,
@@ -279,66 +280,101 @@ class PyTorchTrainer:
         return predictions, probabilities
 
 
+def train_pipeline(
+    data_path="data/transactions.csv",
+    model_path="models/fraud_pipeline.joblib",
+    metrics_path="models/metrics.json",
+    test_size=0.2,
+    random_state=42,
+    use_smote=False,
+    calibrate=True,
+    cv=3,
+    lgbm_params=None,
+):
+    """Train the unified, leak-free LightGBM pipeline.
+
+    The train/test split happens *before* any imputation, encoding, scaling or
+    SMOTE is fitted, so no validation/test information leaks into training.
+    The complete pipeline (preprocessor + optional SMOTE + classifier +
+    calibration) is persisted as a single joblib artifact.
+    """
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+
+    from .preprocessing import build_pipeline, get_feature_columns
+    from .evaluate import save_evaluation_artifacts
+
+    data_path = Path(data_path)
+    if not data_path.exists():
+        from .data_pipeline import DataPipeline
+
+        print(f"Dataset not found at {data_path}; generating synthetic data.")
+        df = DataPipeline().load_data()
+    else:
+        df = pd.read_csv(data_path)
+    print(f"Loaded {len(df):,} rows from {data_path}")
+
+    numeric_features, categorical_features = get_feature_columns(df)
+    print(f"Numeric features ({len(numeric_features)}): {numeric_features}")
+    print(f"Categorical features: {categorical_features}")
+
+    X = df[numeric_features + categorical_features]
+    y = df["is_fraud"].astype(int)
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state, stratify=y
+    )
+    print(f"Train: {len(X_train):,} rows ({y_train.mean() * 100:.2f}% fraud)")
+    print(f"Test:  {len(X_test):,} rows ({y_test.mean() * 100:.2f}% fraud)")
+
+    pipeline = build_pipeline(
+        numeric_features,
+        categorical_features,
+        use_smote=use_smote,
+        calibrate=calibrate,
+        cv=cv,
+        random_state=random_state,
+        lgbm_params=lgbm_params,
+    )
+
+    print("\nFitting unified pipeline (preprocess -> optional SMOTE -> LightGBM -> calibration) ...")
+    pipeline.fit(X_train, y_train)
+
+    probabilities = pipeline.predict_proba(X_test)
+    predictions = (probabilities >= 0.5).astype(int)
+
+    Path(model_path).parent.mkdir(parents=True, exist_ok=True)
+    pipeline.save(model_path)
+    print(f"Pipeline artifact saved to {model_path}")
+
+    metrics = save_evaluation_artifacts(
+        y_test.values,
+        probabilities,
+        y_pred=predictions,
+        model_name="LightGBM (calibrated)",
+        out_path=metrics_path,
+        extra={
+            "model_path": str(model_path),
+            "use_smote": use_smote,
+            "calibrated": calibrate,
+            "test_size": test_size,
+            "train_rows": int(len(X_train)),
+            "test_rows": int(len(X_test)),
+            "numeric_features": numeric_features,
+            "categorical_features": categorical_features,
+        },
+    )
+    return pipeline, metrics
+
+
 def main():
-    """Main training pipeline"""
-    from .data_pipeline import main as data_main
-    from .preprocessing import Preprocessor
-    
+    """CLI entry point: ``python -m src.train_model``."""
     print("=" * 60)
-    print("FRAUD DETECTION - PyTorch Training Pipeline")
+    print("FRAUD DETECTION - Unified LightGBM Training Pipeline")
     print("=" * 60)
-    
-    # Step 1: Data Pipeline
-    pipeline, X_train, X_test, y_train, y_test = data_main()
-    
-    # Step 2: Preprocessing
-    preprocessor = Preprocessor()
-    X_train_scaled, X_test_scaled = preprocessor.fit_transform(X_train, X_test)
-    
-    # Save scaler
-    os.makedirs('models', exist_ok=True)
-    pickle.dump(preprocessor.scaler, open('models/scaler.pkl', 'wb'))
-    
-    # Save feature names
-    feature_names = list(X_train.columns)
-    with open('models/feature_names.json', 'w') as f:
-        json.dump(feature_names, f)
-    
-    # Step 3: Create data loaders
-    input_dim = X_train_scaled.shape[1]
-    train_loader, test_loader = create_data_loaders(
-        X_train_scaled, y_train.values, 
-        X_test_scaled, y_test.values,
-        batch_size=512
-    )
-    
-    # Step 4: Train model
-    trainer = PyTorchTrainer(input_dim)
-    trainer.build_model(dropout_rate=0.3)
-    trainer.train(
-        train_loader, test_loader, y_train,
-        epochs=50, learning_rate=0.001, patience=10
-    )
-    
-    # Step 5: Save model
-    trainer.save_model('models/')
-    
-    # Step 6: Final evaluation
-    predictions, probabilities = trainer.predict(X_test_scaled)
-    
-    from .evaluate import ModelEvaluator
-    evaluator = ModelEvaluator(y_test.values, predictions, probabilities, 'PyTorch Neural Network')
-    evaluator.print_summary()
-    
-    # Save evaluation metrics
-    metrics = evaluator.calculate_metrics()
-    metrics_path = 'models/eval_metrics.json'
-    with open(metrics_path, 'w') as f:
-        json.dump({k: float(v) for k, v in metrics.items()}, f, indent=2)
-    print(f"\nEvaluation metrics saved to {metrics_path}")
-    
+    pipeline, metrics = train_pipeline()
     print("\n[OK] Training pipeline complete!")
-    return trainer
+    return pipeline
 
 
 class LSTMTrainer:

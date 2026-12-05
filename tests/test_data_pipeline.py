@@ -132,7 +132,8 @@ class TestDataPipeline:
         
         expected_features = [
             'hour_of_day', 'is_night_transaction', 'amount_to_avg_ratio',
-            'high_amount', 'unusual_merchant', 'new_customer', 'high_frequency'
+            'high_amount', 'unusual_merchant', 'new_customer', 'high_frequency',
+            'is_micro_transaction'
         ]
         
         for feat in expected_features:
@@ -325,7 +326,8 @@ class TestDataPipeline:
         feature_names = pipeline.get_feature_names()
         
         assert 'transaction_amount' in feature_names
-        assert 'transaction_time' in feature_names
+        # transaction_time is dropped after hour_of_day is derived
+        assert 'transaction_time' not in feature_names
         assert 'is_fraud' not in feature_names
 
     def test_detect_outliers(self):
