@@ -33,7 +33,7 @@ export default function Dashboard() {
     return (
       <div className="loading-overlay">
         <div className="spinner"></div>
-        <span>Loading dashboard...</span>
+        <span>Loading dashboard…</span>
       </div>
     );
   }
@@ -70,21 +70,13 @@ export default function Dashboard() {
       <div className="grid-2" style={{ marginBottom: 'var(--space-xl)' }}>
         {/* MLP Accuracy Card */}
         <div className="card animate-in" style={{ position: 'relative', overflow: 'hidden' }}>
-          <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: '4px',
-            background: 'linear-gradient(90deg, #3b82f6, #60a5fa)',
-          }}></div>
+          <div className="accent-rule series-1" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}></div>
           <div className="card-header">
             <span className="card-title">MLP Accuracy</span>
             <span className="model-tag mlp">MLP</span>
           </div>
           <div style={{ textAlign: 'center', padding: 'var(--space-lg) 0' }}>
-            <div style={{
-              fontSize: '3.5rem', fontWeight: 800,
-              background: 'linear-gradient(135deg, #3b82f6, #60a5fa)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-              lineHeight: 1.1,
-            }}>
+            <div className="figure-display">
               {mlpAccuracy != null ? (mlpAccuracy * 100).toFixed(2) + '%' : '—'}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px' }}>
@@ -92,20 +84,10 @@ export default function Dashboard() {
             </div>
             {mlpAccuracy != null && (
               <div className="progress-bar-container" style={{ marginTop: 'var(--space-md)', height: '10px' }}>
-                <div className="progress-bar-fill" style={{
-                  width: `${mlpAccuracy * 100}%`,
-                  background: 'linear-gradient(90deg, #3b82f6, #60a5fa)',
-                  transition: 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                }}></div>
+                <div className="progress-bar-fill series-1" style={{ width: `${mlpAccuracy * 100}%` }}></div>
               </div>
             )}
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '6px',
-              marginTop: 'var(--space-md)', padding: '4px 12px',
-              background: 'rgba(59, 130, 246, 0.1)', borderRadius: '99px',
-              fontSize: '0.75rem', color: '#3b82f6',
-            }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3b82f6' }}></span>
+            <div className="status-chip" style={{ marginTop: 'var(--space-md)' }}>
               {mlpAccuracy != null ? 'Model Active' : 'Not Trained'}
             </div>
           </div>
@@ -113,21 +95,13 @@ export default function Dashboard() {
 
         {/* LSTM Accuracy Card */}
         <div className="card animate-in animate-in-delay-1" style={{ position: 'relative', overflow: 'hidden' }}>
-          <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: '4px',
-            background: 'linear-gradient(90deg, #8b5cf6, #a78bfa)',
-          }}></div>
+          <div className="accent-rule series-2" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}></div>
           <div className="card-header">
             <span className="card-title">LSTM Accuracy</span>
             <span className="model-tag lstm">LSTM</span>
           </div>
           <div style={{ textAlign: 'center', padding: 'var(--space-lg) 0' }}>
-            <div style={{
-              fontSize: '3.5rem', fontWeight: 800,
-              background: 'linear-gradient(135deg, #8b5cf6, #a78bfa)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-              lineHeight: 1.1,
-            }}>
+            <div className="figure-display">
               {lstmAccuracy != null ? (lstmAccuracy * 100).toFixed(2) + '%' : '—'}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px' }}>
@@ -135,20 +109,10 @@ export default function Dashboard() {
             </div>
             {lstmAccuracy != null && (
               <div className="progress-bar-container" style={{ marginTop: 'var(--space-md)', height: '10px' }}>
-                <div className="progress-bar-fill" style={{
-                  width: `${lstmAccuracy * 100}%`,
-                  background: 'linear-gradient(90deg, #8b5cf6, #a78bfa)',
-                  transition: 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                }}></div>
+                <div className="progress-bar-fill series-2" style={{ width: `${lstmAccuracy * 100}%` }}></div>
               </div>
             )}
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '6px',
-              marginTop: 'var(--space-md)', padding: '4px 12px',
-              background: 'rgba(139, 92, 246, 0.1)', borderRadius: '99px',
-              fontSize: '0.75rem', color: '#8b5cf6',
-            }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#8b5cf6' }}></span>
+            <div className="status-chip" style={{ marginTop: 'var(--space-md)' }}>
               {lstmAccuracy != null ? 'Model Active' : 'Not Trained'}
             </div>
           </div>
@@ -161,18 +125,14 @@ export default function Dashboard() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-lg)', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="model-tag mlp" style={{ fontSize: '0.65rem' }}>MLP</span>
-              <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#3b82f6' }}>{(mlpAccuracy * 100).toFixed(2)}%</span>
+              <span className="figure-inline series-1">{(mlpAccuracy * 100).toFixed(2)}%</span>
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>vs</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="model-tag lstm" style={{ fontSize: '0.65rem' }}>LSTM</span>
-              <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#8b5cf6' }}>{(lstmAccuracy * 100).toFixed(2)}%</span>
+              <span className="figure-inline series-2">{(lstmAccuracy * 100).toFixed(2)}%</span>
             </div>
-            <div style={{
-              padding: '4px 14px', borderRadius: '99px', fontSize: '0.75rem', fontWeight: 600,
-              background: mlpAccuracy > lstmAccuracy ? 'rgba(59, 130, 246, 0.12)' : mlpAccuracy < lstmAccuracy ? 'rgba(139, 92, 246, 0.12)' : 'rgba(100,100,100,0.12)',
-              color: mlpAccuracy > lstmAccuracy ? '#3b82f6' : mlpAccuracy < lstmAccuracy ? '#8b5cf6' : 'var(--text-muted)',
-            }}>
+            <div className={`delta-pill ${mlpAccuracy > lstmAccuracy ? 'mlp' : mlpAccuracy < lstmAccuracy ? 'lstm' : ''}`}>
               {mlpAccuracy > lstmAccuracy
                 ? `MLP leads by ${((mlpAccuracy - lstmAccuracy) * 100).toFixed(3)}pp`
                 : mlpAccuracy < lstmAccuracy
@@ -191,21 +151,21 @@ export default function Dashboard() {
             <div className="model-comparison-values">
               <div className="model-comparison-item">
                 <span className="model-comparison-tag mlp">MLP</span>
-                <span className="stat-value" style={{ fontSize: '1.3rem', color: stat.mlpRaw != null ? '#3b82f6' : 'var(--text-muted)' }}>{stat.mlp}</span>
+                <span className={`stat-value stat-value-sm ${stat.mlpRaw != null ? 'series-1' : ''}`}>{stat.mlp}</span>
               </div>
               <div className="model-comparison-item">
                 <span className="model-comparison-tag lstm">LSTM</span>
-                <span className="stat-value" style={{ fontSize: '1.3rem', color: stat.lstmRaw != null ? '#8b5cf6' : 'var(--text-muted)' }}>{stat.lstm}</span>
+                <span className={`stat-value stat-value-sm ${stat.lstmRaw != null ? 'series-2' : ''}`}>{stat.lstm}</span>
               </div>
             </div>
             {stat.mlpRaw != null && stat.lstmRaw != null && (
               <div className="model-comparison-delta">
                 {stat.mlpRaw > stat.lstmRaw ? (
-                  <span style={{ color: '#3b82f6', fontSize: '0.7rem' }}>MLP +{((stat.mlpRaw - stat.lstmRaw) * 100).toFixed(2)}pp</span>
+                  <span className="delta-mlp delta-small">MLP +{((stat.mlpRaw - stat.lstmRaw) * 100).toFixed(2)}pp</span>
                 ) : stat.lstmRaw > stat.mlpRaw ? (
-                  <span style={{ color: '#8b5cf6', fontSize: '0.7rem' }}>LSTM +{((stat.lstmRaw - stat.mlpRaw) * 100).toFixed(2)}pp</span>
+                  <span className="delta-lstm delta-small">LSTM +{((stat.lstmRaw - stat.mlpRaw) * 100).toFixed(2)}pp</span>
                 ) : (
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>Tied</span>
+                  <span className="delta-tie delta-small">Tied</span>
                 )}
               </div>
             )}
@@ -304,7 +264,7 @@ export default function Dashboard() {
                 'Linear(32, 1) + Sigmoid → Output',
               ].map((layer, i) => (
                 <div key={i} className="layer-item">
-                  <span className="layer-dot" style={{ background: '#8b5cf6' }}></span>
+                  <span className="layer-dot series-2"></span>
                   {layer}
                 </div>
               ))}
@@ -336,8 +296,8 @@ export default function Dashboard() {
           </div>
           <span className="arch-arrow">→</span>
           <div className="arch-node" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#3b82f6' }}>MLP DNN</div>
-            <div style={{ fontSize: '0.7rem', color: '#8b5cf6' }}>LSTM Seq</div>
+            <div className="series-1" style={{ fontSize: '0.7rem' }}>MLP DNN</div>
+            <div className="series-2" style={{ fontSize: '0.7rem' }}>LSTM Seq</div>
           </div>
           <span className="arch-arrow">→</span>
           <div className="arch-node">
@@ -374,7 +334,7 @@ function LossChart({ trainLoss, valLoss }) {
     data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
       {/* Grid */}
       {[0, 0.25, 0.5, 0.75, 1].map((f) => {
         const y = pad.top + f * chartH;
@@ -388,14 +348,14 @@ function LossChart({ trainLoss, valLoss }) {
       })}
 
       {/* Train loss line */}
-      <path d={makePath(trainLoss)} className="chart-line" stroke="#3b82f6" />
+      <path d={makePath(trainLoss)} className="chart-line series-1" />
       {/* Val loss line */}
-      <path d={makePath(valLoss)} className="chart-line" stroke="#f59e0b" />
+      <path d={makePath(valLoss)} className="chart-line series-2" />
 
       {/* Legend */}
-      <circle cx={pad.left + 10} cy={height - 8} r={4} fill="#3b82f6" />
+      <circle cx={pad.left + 10} cy={height - 8} r={4} className="chart-dot series-1" />
       <text x={pad.left + 20} y={height - 4} className="chart-label">Train Loss</text>
-      <circle cx={pad.left + 100} cy={height - 8} r={4} fill="#f59e0b" />
+      <circle cx={pad.left + 100} cy={height - 8} r={4} className="chart-dot series-2" />
       <text x={pad.left + 110} y={height - 4} className="chart-label">Val Loss</text>
     </svg>
   );

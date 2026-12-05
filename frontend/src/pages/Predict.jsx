@@ -61,13 +61,13 @@ function generateAnalysisSummary(form, result) {
   if (hourOfDay >= 22 || hourOfDay <= 5) {
     factors.push({
       label: 'Late night / early morning transaction',
-      detail: `Transaction at ${hourOfDay}:00 — unusual hours with higher fraud rates`,
+      detail: `Transaction at ${hourOfDay}:00, unusual hours with higher fraud rates`,
       severity: 'medium',
     });
   } else if (hourOfDay >= 9 && hourOfDay <= 20) {
     positiveFactors.push({
       label: 'Normal business hours',
-      detail: `Transaction at ${hourOfDay}:00 — typical activity window`,
+      detail: `Transaction at ${hourOfDay}:00, typical activity window`,
     });
   }
 
@@ -95,13 +95,13 @@ function generateAnalysisSummary(form, result) {
   if (accountAge < 30) {
     factors.push({
       label: 'Very new account',
-      detail: `Account is only ${accountAge} days old — new accounts have higher fraud risk`,
+      detail: `Account is only ${accountAge} days old, new accounts have higher fraud risk`,
       severity: 'high',
     });
   } else if (accountAge < 90) {
     factors.push({
       label: 'Relatively new account',
-      detail: `Account is ${accountAge} days old — still within the high-risk period`,
+      detail: `Account is ${accountAge} days old, still within the high-risk period`,
       severity: 'medium',
     });
   } else {
@@ -128,11 +128,11 @@ function generateAnalysisSummary(form, result) {
   return { factors, positiveFactors };
 }
 
-/* Category label + color mapping for rule signals */
+/* Category label + class mapping for rule signals */
 const CATEGORY_META = {
-  ip_anomaly: { label: 'IP Anomaly', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
-  small_amount: { label: 'Small-Amount Pattern', color: '#ec4899', bg: 'rgba(236,72,153,0.12)' },
-  velocity: { label: 'Velocity', color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
+  ip_anomaly: { label: 'IP Anomaly', className: 'tag-ip_anomaly' },
+  small_amount: { label: 'Small-Amount Pattern', className: 'tag-small_amount' },
+  velocity: { label: 'Velocity', className: 'tag-velocity' },
 };
 
 export default function Predict() {
@@ -288,7 +288,6 @@ export default function Predict() {
           <button
             className={`model-pill ${analysisMode === 'full' ? 'active' : ''}`}
             onClick={() => setAnalysisMode('full')}
-            style={analysisMode === 'full' ? { borderColor: '#10b981' } : {}}
           >
             Full Analysis
             <span className="model-pill-badge">ML + Rules</span>
@@ -428,7 +427,7 @@ export default function Predict() {
               />
               {extracting && (
                 <div style={{ fontSize: '0.75rem', color: 'var(--accent-blue)', marginTop: '4px' }}>
-                  Extracting features from receipt...
+                  Extracting features from receipt…
                 </div>
               )}
             </div>
@@ -447,18 +446,14 @@ export default function Predict() {
           {analysisMode === 'full' && (
             <div style={{ marginTop: 'var(--space-md)' }}>
               <button
-                className="btn btn-outline"
-                style={{ width: '100%', fontSize: '0.8rem', padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                className="btn btn-outline disclosure-button"
                 onClick={() => setShowIpFields(!showIpFields)}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }}></span>
-                  IP Metadata (optional)
-                </span>
-                <span>{showIpFields ? '▲' : '▼'}</span>
+                <span>IP metadata</span>
+                <span>{showIpFields ? '−' : '+'}</span>
               </button>
               {showIpFields && (
-                <div className="grid-2" style={{ gap: 'var(--space-md)', marginTop: 'var(--space-md)', padding: 'var(--space-md)', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' }}>
+                <div className="grid-2" style={{ gap: 'var(--space-md)', marginTop: 'var(--space-md)', padding: 'var(--space-md)', background: 'var(--color-paper-3)', borderRadius: 'var(--radius-md)' }}>
                   <div className="form-group">
                     <label className="form-label">IP Country Code</label>
                     <input
@@ -518,18 +513,14 @@ export default function Predict() {
           {analysisMode === 'full' && (
             <div style={{ marginTop: 'var(--space-md)' }}>
               <button
-                className="btn btn-outline"
-                style={{ width: '100%', fontSize: '0.8rem', padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                className="btn btn-outline disclosure-button"
                 onClick={() => setShowPatternFields(!showPatternFields)}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ec4899' }}></span>
-                  Pattern Context (optional)
-                </span>
-                <span>{showPatternFields ? '▲' : '▼'}</span>
+                <span>Pattern context</span>
+                <span>{showPatternFields ? '−' : '+'}</span>
               </button>
               {showPatternFields && (
-                <div className="grid-2" style={{ gap: 'var(--space-md)', marginTop: 'var(--space-md)', padding: 'var(--space-md)', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' }}>
+                <div className="grid-2" style={{ gap: 'var(--space-md)', marginTop: 'var(--space-md)', padding: 'var(--space-md)', background: 'var(--color-paper-3)', borderRadius: 'var(--radius-md)' }}>
                   <div className="form-group">
                     <label className="form-label">Small Txns in 6h ({"<"} ₹200)</label>
                     <input
@@ -596,7 +587,7 @@ export default function Predict() {
             {loading ? (
               <>
                 <div className="spinner" style={{ width: '18px', height: '18px', borderWidth: '2px' }}></div>
-                {analysisMode === 'full' ? 'Running Full Analysis...' : `Analyzing with ${selectedModel === 'lstm' ? 'LSTM' : 'MLP'}...`}
+                {analysisMode === 'full' ? 'Running full analysis…' : `Analyzing with ${selectedModel === 'lstm' ? 'LSTM' : 'MLP'}…`}
               </>
             ) : (
               <>
@@ -615,10 +606,7 @@ export default function Predict() {
             {result && (
               <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                 {isFull && (
-                  <span style={{
-                    padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem',
-                    fontWeight: 600, background: 'rgba(16,185,129,0.12)', color: '#10b981',
-                  }}>ML+Rules</span>
+                  <span className="tag tag-success">ML+Rules</span>
                 )}
                 <span className={`model-tag ${result.model_used}`}>
                   {result.model_used === 'lstm' ? 'LSTM' : 'MLP'}
@@ -655,11 +643,11 @@ export default function Predict() {
                     </div>
                     <div className="result-detail">
                       <div className="result-detail-label">ML Score</div>
-                      <div className="result-detail-value" style={{ color: '#3b82f6' }}>{(result.ml_score * 100).toFixed(2)}%</div>
+                      <div className="result-detail-value series-1">{(result.ml_score * 100).toFixed(2)}%</div>
                     </div>
                     <div className="result-detail">
                       <div className="result-detail-label">Rule Score</div>
-                      <div className="result-detail-value" style={{ color: '#f59e0b' }}>{(result.rule_score * 100).toFixed(2)}%</div>
+                      <div className="result-detail-value series-3">{(result.rule_score * 100).toFixed(2)}%</div>
                     </div>
                   </>
                 ) : (
@@ -684,21 +672,13 @@ export default function Predict() {
               {isFull && (
                 <div style={{ marginTop: 'var(--space-lg)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>Score Composition</div>
-                  <div style={{ display: 'flex', borderRadius: '6px', overflow: 'hidden', height: '14px', background: 'var(--bg-tertiary)' }}>
-                    <div style={{
-                      width: `${Math.min(100, result.ml_score * 100 * 0.6)}%`,
-                      background: 'linear-gradient(90deg, #3b82f6, #60a5fa)',
-                      transition: 'width 0.8s ease',
-                    }}></div>
-                    <div style={{
-                      width: `${Math.min(100 - result.ml_score * 100 * 0.6, result.rule_score * 100)}%`,
-                      background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
-                      transition: 'width 0.8s ease',
-                    }}></div>
+                  <div className="score-bar">
+                    <span className="ml" style={{ width: `${Math.min(100, result.ml_score * 100 * 0.6)}%` }}></span>
+                    <span className="rules" style={{ width: `${Math.min(100 - result.ml_score * 100 * 0.6, result.rule_score * 100)}%` }}></span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    <span style={{ color: '#3b82f6' }}>● ML ({(result.ml_score * 100).toFixed(1)}%)</span>
-                    <span style={{ color: '#f59e0b' }}>● Rules ({(result.rule_score * 100).toFixed(1)}%)</span>
+                    <span className="legend-ml">ML ({(result.ml_score * 100).toFixed(1)}%)</span>
+                    <span className="legend-rules">Rules ({(result.rule_score * 100).toFixed(1)}%)</span>
                   </div>
                 </div>
               )}
@@ -708,12 +688,9 @@ export default function Predict() {
                 <div style={{ marginTop: 'var(--space-xl)' }}>
                   <div className="progress-bar-container" style={{ height: '12px' }}>
                     <div
-                      className="progress-bar-fill"
+                      className={`progress-bar-fill ${result.is_fraud ? 'danger' : 'success'}`}
                       style={{
                         width: `${result.fraud_probability * 100}%`,
-                        background: result.is_fraud
-                          ? 'var(--gradient-danger)'
-                          : 'var(--gradient-success)',
                       }}
                     ></div>
                   </div>
@@ -728,12 +705,9 @@ export default function Predict() {
               {isFull && result.fraud_type_indicators && result.fraud_type_indicators.length > 0 && (
                 <div style={{ marginTop: 'var(--space-lg)', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   {result.fraud_type_indicators.map((type) => {
-                    const meta = CATEGORY_META[type] || { label: type, color: '#6b7280', bg: 'rgba(107,114,128,0.12)' };
+                    const meta = CATEGORY_META[type] || { label: type, className: 'tag-neutral' };
                     return (
-                      <span key={type} style={{
-                        padding: '3px 10px', borderRadius: '99px', fontSize: '0.7rem',
-                        fontWeight: 600, background: meta.bg, color: meta.color,
-                      }}>
+                      <span key={type} className={`tag ${meta.className}`}>
                         {meta.label}
                       </span>
                     );
@@ -765,7 +739,7 @@ export default function Predict() {
         <div className="card animate-in" style={{ marginTop: 'var(--space-xl)' }}>
           <div className="card-header">
             <span className="card-title">
-              Signal Breakdown — {result.signals?.length || 0} risk signal{result.signals?.length !== 1 ? 's' : ''} detected
+              Signal Breakdown: {result.signals?.length || 0} risk signal{result.signals?.length !== 1 ? 's' : ''} detected
             </span>
           </div>
 
@@ -777,16 +751,13 @@ export default function Predict() {
               </div>
               <div className="analysis-factors-list">
                 {result.signals.map((sig, i) => {
-                  const meta = CATEGORY_META[sig.category] || { label: sig.category, color: '#6b7280', bg: 'rgba(107,114,128,0.12)' };
+                  const meta = CATEGORY_META[sig.category] || { label: sig.category, className: 'tag-neutral' };
                   const sevClass = sig.severity >= 0.6 ? 'high' : sig.severity >= 0.3 ? 'medium' : 'low';
                   return (
                     <div key={i} className={`analysis-factor-item ${sevClass}`}>
                       <div className="analysis-factor-content">
                         <div className="analysis-factor-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{
-                            padding: '1px 6px', borderRadius: '4px', fontSize: '0.6rem',
-                            fontWeight: 600, background: meta.bg, color: meta.color,
-                          }}>{meta.label}</span>
+                          <span className={`tag ${meta.className}`}>{meta.label}</span>
                           {sig.rule_id.replace(/_/g, ' ')}
                         </div>
                         <div className="analysis-factor-detail">{sig.explanation}</div>
@@ -813,15 +784,12 @@ export default function Predict() {
               </div>
               <div className="analysis-factors-list">
                 {result.positive_signals.map((sig, i) => {
-                  const meta = CATEGORY_META[sig.category] || { label: sig.category, color: '#6b7280', bg: 'rgba(107,114,128,0.12)' };
+                  const meta = CATEGORY_META[sig.category] || { label: sig.category, className: 'tag-neutral' };
                   return (
                     <div key={i} className="analysis-factor-item positive">
                       <div className="analysis-factor-content">
                         <div className="analysis-factor-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{
-                            padding: '1px 6px', borderRadius: '4px', fontSize: '0.6rem',
-                            fontWeight: 600, background: meta.bg, color: meta.color,
-                          }}>{meta.label}</span>
+                          <span className={`tag ${meta.className}`}>{meta.label}</span>
                           {sig.rule_id.replace(/_/g, ' ')}
                         </div>
                         <div className="analysis-factor-detail">{sig.explanation}</div>
@@ -840,7 +808,7 @@ export default function Predict() {
         <div className="card animate-in" style={{ marginTop: 'var(--space-xl)' }}>
           <div className="card-header">
             <span className="card-title">
-              Analysis Summary — Why this transaction is {result.is_fraud ? 'Fraudulent' : 'Legitimate'}
+              Analysis Summary: why this transaction is {result.is_fraud ? 'Fraudulent' : 'Legitimate'}
             </span>
           </div>
 
@@ -982,7 +950,7 @@ export default function Predict() {
               setAnalysisForm(null);
             }}
           >
-            🚨 IP Anomaly
+            IP Anomaly
           </button>
           <button
             className="btn btn-outline"
@@ -1004,7 +972,7 @@ export default function Predict() {
               setAnalysisForm(null);
             }}
           >
-            🔢 Card Testing
+            Card Testing
           </button>
           <button
             className="btn btn-outline"

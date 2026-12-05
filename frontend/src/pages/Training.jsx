@@ -100,17 +100,17 @@ export default function Training({ trainingState, onTrainingUpdate }) {
 
           <button
             className="btn btn-primary btn-lg"
-            style={{ width: '100%' }}
+            style={{ width: '100%', whiteSpace: 'nowrap' }}
             onClick={handleTrain}
             disabled={training}
           >
             {training ? (
               <>
                 <div className="spinner" style={{ width: '18px', height: '18px', borderWidth: '2px' }}></div>
-                Training {selectedModel === 'lstm' ? 'LSTM' : 'MLP'} in progress... (this may take {selectedModel === 'lstm' ? '3-5' : '1-2'} min)
+                Training…
               </>
             ) : (
-              <>Start Training ({selectedModel === 'lstm' ? 'LSTM' : 'MLP'})</>
+              <>Start training</>
             )}
           </button>
 
@@ -135,7 +135,7 @@ export default function Training({ trainingState, onTrainingUpdate }) {
           {training && (
             <div className="loading-overlay" style={{ minHeight: '300px' }}>
               <div className="spinner"></div>
-              <span>Training {selectedModel === 'lstm' ? 'LSTM' : 'PyTorch'} model...</span>
+              <span>Training {selectedModel === 'lstm' ? 'LSTM' : 'PyTorch'} model…</span>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 {selectedModel === 'lstm'
                   ? 'Generating data → Building sequences → Training 50 epochs → Evaluating'

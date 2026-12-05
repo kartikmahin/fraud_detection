@@ -28,7 +28,7 @@ export default function Metrics() {
     return (
       <div className="loading-overlay">
         <div className="spinner"></div>
-        <span>Loading metrics...</span>
+        <span>Loading metrics…</span>
       </div>
     );
   }
@@ -53,14 +53,17 @@ export default function Metrics() {
   }
 
   const metricsList = [
-    { key: 'Accuracy', desc: 'Overall correct predictions', mlpColor: '#3b82f6', lstmColor: '#8b5cf6' },
-    { key: 'Precision', desc: 'Of flagged fraud, how many were real', mlpColor: '#8b5cf6', lstmColor: '#ec4899' },
-    { key: 'Recall (Sensitivity)', desc: 'Of real fraud, how many did we catch', mlpColor: '#f59e0b', lstmColor: '#f97316' },
-    { key: 'Specificity', desc: 'True negative rate', mlpColor: '#06b6d4', lstmColor: '#14b8a6' },
-    { key: 'F1 Score', desc: 'Balance of precision & recall', mlpColor: '#10b981', lstmColor: '#22c55e' },
-    { key: 'ROC-AUC', desc: 'Discrimination ability', mlpColor: '#ec4899', lstmColor: '#f43f5e' },
-    { key: 'PR-AUC', desc: 'Best for imbalanced data', mlpColor: '#f97316', lstmColor: '#eab308' },
+    { key: 'Accuracy', desc: 'Overall correct predictions' },
+    { key: 'Precision', desc: 'Of flagged fraud, how many were real' },
+    { key: 'Recall (Sensitivity)', desc: 'Of real fraud, how many did we catch' },
+    { key: 'Specificity', desc: 'True negative rate' },
+    { key: 'F1 Score', desc: 'Balance of precision & recall' },
+    { key: 'ROC-AUC', desc: 'Discrimination ability' },
+    { key: 'PR-AUC', desc: 'Best for imbalanced data' },
   ];
+
+  const mlpColor = 'var(--series-1)';
+  const lstmColor = 'var(--series-2)';
 
   const metrics = activeTab === 'lstm' ? lstmMetrics : mlpMetrics;
   const history = activeTab === 'lstm' ? lstmHistory : mlpHistory;
@@ -106,7 +109,7 @@ export default function Metrics() {
           {/* Side-by-side comparison table */}
           <div className="card animate-in">
             <div className="card-header">
-              <span className="card-title">MLP vs LSTM — Performance Comparison</span>
+              <span className="card-title">MLP vs LSTM, performance comparison</span>
             </div>
             <table className="metrics-table">
               <thead>
@@ -136,12 +139,12 @@ export default function Metrics() {
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{m.desc}</div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <span className="metric-value" style={{ color: mlpBetter ? '#3b82f6' : 'var(--text-secondary)', fontWeight: mlpBetter ? 700 : 400 }}>
+                        <span className="metric-value" style={{ color: mlpBetter ? mlpColor : 'var(--text-secondary)', fontWeight: mlpBetter ? 500 : 400 }}>
                           {mlpVal != null ? (mlpVal * 100).toFixed(2) + '%' : '—'}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <span className="metric-value" style={{ color: lstmBetter ? '#8b5cf6' : 'var(--text-secondary)', fontWeight: lstmBetter ? 700 : 400 }}>
+                        <span className="metric-value" style={{ color: lstmBetter ? lstmColor : 'var(--text-secondary)', fontWeight: lstmBetter ? 500 : 400 }}>
                           {lstmVal != null ? (lstmVal * 100).toFixed(2) + '%' : '—'}
                         </span>
                       </td>
@@ -153,7 +156,7 @@ export default function Metrics() {
                         ) : lstmBetter ? (
                           <span className="model-tag lstm" style={{ fontSize: '0.6rem' }}>LSTM +{((lstmVal - mlpVal) * 100).toFixed(2)}pp</span>
                         ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>—</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>n/a</span>
                         )}
                       </td>
                       <td>
@@ -162,13 +165,13 @@ export default function Metrics() {
                             {mlpVal != null && (
                               <div
                                 className="metric-bar-fill"
-                                style={{ width: `${mlpVal * 100}%`, background: '#3b82f6', opacity: 0.8, position: 'absolute', top: 0, height: '50%' }}
+                                style={{ width: `${mlpVal * 100}%`, background: mlpColor, opacity: 0.8, position: 'absolute', top: 0, height: '50%' }}
                               ></div>
                             )}
                             {lstmVal != null && (
                               <div
                                 className="metric-bar-fill"
-                                style={{ width: `${lstmVal * 100}%`, background: '#8b5cf6', opacity: 0.8, position: 'absolute', bottom: 0, height: '50%' }}
+                                style={{ width: `${lstmVal * 100}%`, background: lstmColor, opacity: 0.8, position: 'absolute', bottom: 0, height: '50%' }}
                               ></div>
                             )}
                           </div>
@@ -270,7 +273,7 @@ export default function Metrics() {
                   ['Final Val Loss', lstmHistory?.val_loss ? lstmHistory.val_loss[lstmHistory.val_loss.length - 1].toFixed(5) : '—'],
                 ].map(([k, v]) => (
                   <div key={k} className="layer-item">
-                    <span className="layer-dot" style={{ background: '#8b5cf6' }}></span>
+                    <span className="layer-dot series-2"></span>
                     <span style={{ color: 'var(--text-muted)', minWidth: '110px' }}>{k}:</span>
                     <span style={{ color: 'var(--text-primary)' }}>{v}</span>
                   </div>
@@ -299,7 +302,7 @@ export default function Metrics() {
               <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
                 {metricsList.map((m, i) => {
                   const val = metrics[m.key];
-                  const color = activeTab === 'lstm' ? m.lstmColor : m.mlpColor;
+                  const color = activeTab === 'lstm' ? lstmColor : mlpColor;
                   if (val === undefined) return null;
                   return (
                     <div key={m.key} className={`stat-card animate-in animate-in-delay-${Math.min(i + 1, 4)}`}>
@@ -337,7 +340,7 @@ export default function Metrics() {
                     <tbody>
                       {metricsList.map((m) => {
                         const val = metrics[m.key];
-                        const color = activeTab === 'lstm' ? m.lstmColor : m.mlpColor;
+                        const color = activeTab === 'lstm' ? lstmColor : mlpColor;
                         if (val === undefined) return null;
                         return (
                           <tr key={m.key}>
@@ -443,7 +446,7 @@ export default function Metrics() {
         <div className="grid-2" style={{ gap: 'var(--space-lg)' }}>
           <div>
             <h4 style={{ color: 'var(--danger)', marginBottom: '8px', fontSize: '0.9rem' }}>
-              False Negatives (Missed Fraud) — High Financial Impact
+              False Negatives (Missed Fraud), High Financial Impact
             </h4>
             <ul style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.8, paddingLeft: '16px' }}>
               <li>Direct financial loss to the bank & customer</li>
@@ -454,7 +457,7 @@ export default function Metrics() {
           </div>
           <div>
             <h4 style={{ color: 'var(--warning)', marginBottom: '8px', fontSize: '0.9rem' }}>
-              False Positives (False Alarms) — Customer Friction
+              False Positives (False Alarms), Customer Friction
             </h4>
             <ul style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.8, paddingLeft: '16px' }}>
               <li>Customer frustration</li>
@@ -489,7 +492,7 @@ function F1Chart({ trainF1, valF1 }) {
     data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => {
         const y = pad.top + f * chartH;
         const val = maxVal - f * (maxVal - minVal);
@@ -500,11 +503,11 @@ function F1Chart({ trainF1, valF1 }) {
           </g>
         );
       })}
-      <path d={makePath(trainF1)} className="chart-line" stroke="#10b981" />
-      <path d={makePath(valF1)} className="chart-line" stroke="#f59e0b" />
-      <circle cx={pad.left + 10} cy={height - 8} r={4} fill="#10b981" />
+      <path d={makePath(trainF1)} className="chart-line series-1" />
+      <path d={makePath(valF1)} className="chart-line series-2" />
+      <circle cx={pad.left + 10} cy={height - 8} r={4} className="chart-dot series-1" />
       <text x={pad.left + 20} y={height - 4} className="chart-label">Train F1</text>
-      <circle cx={pad.left + 90} cy={height - 8} r={4} fill="#f59e0b" />
+      <circle cx={pad.left + 90} cy={height - 8} r={4} className="chart-dot series-2" />
       <text x={pad.left + 100} y={height - 4} className="chart-label">Val F1</text>
     </svg>
   );
@@ -530,7 +533,7 @@ function LossChart({ trainLoss, valLoss }) {
     data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => {
         const y = pad.top + f * chartH;
         const val = maxVal - f * (maxVal - minVal);
@@ -541,11 +544,11 @@ function LossChart({ trainLoss, valLoss }) {
           </g>
         );
       })}
-      <path d={makePath(trainLoss)} className="chart-line" stroke="#3b82f6" />
-      <path d={makePath(valLoss)} className="chart-line" stroke="#ef4444" />
-      <circle cx={pad.left + 10} cy={height - 8} r={4} fill="#3b82f6" />
+      <path d={makePath(trainLoss)} className="chart-line series-1" />
+      <path d={makePath(valLoss)} className="chart-line series-2" />
+      <circle cx={pad.left + 10} cy={height - 8} r={4} className="chart-dot series-1" />
       <text x={pad.left + 20} y={height - 4} className="chart-label">Train Loss</text>
-      <circle cx={pad.left + 100} cy={height - 8} r={4} fill="#ef4444" />
+      <circle cx={pad.left + 100} cy={height - 8} r={4} className="chart-dot series-2" />
       <text x={pad.left + 110} y={height - 4} className="chart-label">Val Loss</text>
     </svg>
   );
@@ -571,7 +574,7 @@ function AccuracyChart({ trainAcc, valAcc }) {
     data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => {
         const y = pad.top + f * chartH;
         const val = maxVal - f * (maxVal - minVal);
@@ -582,11 +585,11 @@ function AccuracyChart({ trainAcc, valAcc }) {
           </g>
         );
       })}
-      <path d={makePath(trainAcc)} className="chart-line" stroke="#8b5cf6" />
-      <path d={makePath(valAcc)} className="chart-line" stroke="#06b6d4" />
-      <circle cx={pad.left + 10} cy={height - 8} r={4} fill="#8b5cf6" />
+      <path d={makePath(trainAcc)} className="chart-line series-1" />
+      <path d={makePath(valAcc)} className="chart-line series-2" />
+      <circle cx={pad.left + 10} cy={height - 8} r={4} className="chart-dot series-1" />
       <text x={pad.left + 20} y={height - 4} className="chart-label">Train Acc</text>
-      <circle cx={pad.left + 90} cy={height - 8} r={4} fill="#06b6d4" />
+      <circle cx={pad.left + 90} cy={height - 8} r={4} className="chart-dot series-2" />
       <text x={pad.left + 100} y={height - 4} className="chart-label">Val Acc</text>
     </svg>
   );
@@ -612,7 +615,7 @@ function PrecisionRecallChart({ trainPrec, valPrec, trainRec, valRec }) {
     data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="svg-chart" style={{ width: '100%', height: '220px' }}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => {
         const y = pad.top + f * chartH;
         const val = maxVal - f * (maxVal - minVal);
@@ -623,17 +626,17 @@ function PrecisionRecallChart({ trainPrec, valPrec, trainRec, valRec }) {
           </g>
         );
       })}
-      <path d={makePath(trainPrec)} className="chart-line" stroke="#f97316" />
-      <path d={makePath(valPrec)} className="chart-line" stroke="#ec4899" />
-      <path d={makePath(trainRec)} className="chart-line" stroke="#22c55e" strokeDasharray="4" />
-      <path d={makePath(valRec)} className="chart-line" stroke="#14b8a6" strokeDasharray="4" />
-      <circle cx={pad.left + 10} cy={height - 18} r={3} fill="#f97316" />
+      <path d={makePath(trainPrec)} className="chart-line series-1" />
+      <path d={makePath(valPrec)} className="chart-line series-2" />
+      <path d={makePath(trainRec)} className="chart-line series-3" strokeDasharray="4" />
+      <path d={makePath(valRec)} className="chart-line series-4" strokeDasharray="4" />
+      <circle cx={pad.left + 10} cy={height - 18} r={3} className="chart-dot series-1" />
       <text x={pad.left + 18} y={height - 14} className="chart-label" style={{ fontSize: '10px' }}>Train Precision</text>
-      <circle cx={pad.left + 110} cy={height - 18} r={3} fill="#ec4899" />
+      <circle cx={pad.left + 110} cy={height - 18} r={3} className="chart-dot series-2" />
       <text x={pad.left + 118} y={height - 14} className="chart-label" style={{ fontSize: '10px' }}>Val Precision</text>
-      <circle cx={pad.left + 10} cy={height - 8} r={3} fill="#22c55e" />
+      <circle cx={pad.left + 10} cy={height - 8} r={3} className="chart-dot series-3" />
       <text x={pad.left + 18} y={height - 4} className="chart-label" style={{ fontSize: '10px' }}>Train Recall</text>
-      <circle cx={pad.left + 90} cy={height - 8} r={3} fill="#14b8a6" />
+      <circle cx={pad.left + 90} cy={height - 8} r={3} className="chart-dot series-4" />
       <text x={pad.left + 98} y={height - 4} className="chart-label" style={{ fontSize: '10px' }}>Val Recall</text>
     </svg>
   );
