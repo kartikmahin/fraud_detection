@@ -61,5 +61,3 @@ data/*.json
 !data/.gitkeep
 nul
 complaints.json
-
-.hallmark/

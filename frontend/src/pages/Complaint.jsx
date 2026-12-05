@@ -153,6 +153,7 @@ export default function Complaint() {
     setTransactionId('');
     setResult(null);
     setError(null);
+    setReceiptFile(null);
   };
 
   if (result) {
@@ -170,11 +171,11 @@ export default function Complaint() {
 
           <div style={{ textAlign: 'center', padding: 'var(--space-lg) 0' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Complaint ID</div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 400, fontFamily: 'var(--font-outlier)', color: 'var(--accent-blue)' }}>
+            <div style={{ fontSize: '1.5rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: 'var(--accent-blue)' }}>
               {result.complaint_id}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '12px' }}>Reference Number</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 400, fontFamily: 'var(--font-outlier)', color: 'var(--text-secondary)' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-secondary)' }}>
               {result.reference_number}
             </div>
           </div>
@@ -218,10 +219,20 @@ export default function Complaint() {
       </div>
 
       {/* Warning Banner */}
-      <div className="warning-banner">
+      <div style={{
+        background: 'rgba(245, 158, 11, 0.1)',
+        border: '1px solid rgba(245, 158, 11, 0.3)',
+        borderRadius: 'var(--radius-md)',
+        padding: 'var(--space-md) var(--space-lg)',
+        marginBottom: 'var(--space-xl)',
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 'var(--space-md)',
+      }}>
+        <div style={{ fontSize: '1.2rem', flexShrink: 0, marginTop: '2px' }}>&#9888;</div>
         <div>
-          <div className="warning-banner-title">Important Warning</div>
-          <div className="warning-banner-text">
+          <div style={{ fontWeight: 600, color: 'var(--warning)', marginBottom: '4px' }}>Important Warning</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
             Only file a complaint if you are <strong>completely certain</strong> that fraud has occurred. Filing false complaints is a punishable offense.
             Before submitting, ensure you have evidence such as transaction screenshots, bank statements, and communication records.
           </div>
@@ -253,10 +264,27 @@ export default function Complaint() {
               <button
                 type="button"
                 onClick={toggleListening}
-                className={`mic-button ${isListening ? 'listening' : ''}`}
+                style={{
+                  position: 'absolute',
+                  bottom: '10px',
+                  right: '10px',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  border: 'none',
+                  background: isListening ? 'var(--danger)' : 'var(--accent-blue)',
+                  color: 'white',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.3s ease',
+                  boxShadow: isListening ? '0 0 12px rgba(239, 68, 68, 0.4)' : '0 2px 8px rgba(59, 130, 246, 0.3)',
+                  animation: isListening ? 'pulse-dot 1s infinite' : 'none',
+                }}
                 title={isListening ? 'Stop recording' : 'Speak your complaint'}
               >
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   {isListening ? (
                     <rect x="6" y="6" width="12" height="12" rx="2" />
                   ) : (
@@ -271,8 +299,9 @@ export default function Complaint() {
               </button>
             </div>
             {isListening && (
-              <div className="form-hint" style={{ color: 'var(--danger)' }}>
-                Listening… speak your complaint clearly
+              <div style={{ fontSize: '0.75rem', color: 'var(--danger)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--danger)', animation: 'pulse-dot 1s infinite', display: 'inline-block' }}></span>
+                Listening... Speak your complaint clearly
               </div>
             )}
             <div className="form-hint">
@@ -417,7 +446,7 @@ export default function Complaint() {
               {loading ? (
                 <>
                   <div className="spinner" style={{ width: '18px', height: '18px', borderWidth: '2px' }}></div>
-                  Filing complaint…
+                  Filing Complaint...
                 </>
               ) : (
                 'File Complaint'

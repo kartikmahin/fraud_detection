@@ -13,9 +13,9 @@ export default function About() {
           </div>
           <div className="layer-list">
             {[
-              ['Deep Learning', 'PyTorch, MLP (DNN) + LSTM'],
-              ['Backend', 'FastAPI (Python), REST API'],
-              ['Frontend', 'React + Vite, modern SPA'],
+              ['Deep Learning', 'PyTorch — MLP (DNN) + LSTM'],
+              ['Backend', 'FastAPI (Python) — REST API'],
+              ['Frontend', 'React + Vite — Modern SPA'],
               ['Data Processing', 'Pandas, NumPy, Scikit-learn'],
               ['Imbalance Handling', 'Class-weighted BCE Loss'],
               ['Preprocessing', 'RobustScaler, Feature Engineering'],
@@ -37,11 +37,11 @@ export default function About() {
           </div>
           <div className="arch-comparison">
             {/* MLP Architecture */}
-            <div className="arch-panel">
-              <div className="arch-panel-title">
+            <div className="arch-card">
+              <div className="arch-card-title">
                 MLP (FraudDetectorNet)
               </div>
-              <div className="arch-panel-subtitle">6-layer fully-connected DNN, treats each transaction independently</div>
+              <div className="arch-card-subtitle">6-layer fully-connected DNN — treats each transaction independently</div>
               <div className="layer-list">
                 {[
                   'Input → Linear(n, 128)',
@@ -61,11 +61,11 @@ export default function About() {
             </div>
 
             {/* LSTM Architecture */}
-            <div className="arch-panel">
-              <div className="arch-panel-title">
+            <div className="arch-card">
+              <div className="arch-card-title">
                 LSTM (FraudLSTMNet)
               </div>
-              <div className="arch-panel-subtitle">Bidirectional 2-layer LSTM, learns temporal patterns across transaction sequences</div>
+              <div className="arch-card-subtitle">Bidirectional 2-layer LSTM — learns temporal patterns across transaction sequences</div>
               <div className="layer-list">
                 {[
                   'Input (batch, seq=10, features)',
@@ -110,7 +110,7 @@ export default function About() {
                 ['high_frequency', 'More than 10 transactions in 24h'],
               ].map(([feat, desc]) => (
                 <tr key={feat}>
-                  <td><code className="code-feature">{feat}</code></td>
+                  <td><code style={{ color: 'var(--accent-cyan)', fontFamily: "'JetBrains Mono', monospace", fontSize: '0.8rem' }}>{feat}</code></td>
                   <td style={{ color: 'var(--text-secondary)' }}>{desc}</td>
                 </tr>
               ))}
@@ -122,7 +122,16 @@ export default function About() {
           <div className="card-header">
             <span className="card-title">Project Structure</span>
           </div>
-          <pre className="code-block">
+          <pre style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '0.75rem',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.8,
+            padding: 'var(--space-md)',
+            background: 'var(--bg-glass)',
+            borderRadius: 'var(--radius-md)',
+            overflow: 'auto',
+          }}>
 {`fraud_detection_project/
 ├── src/
 │   ├── pytorch_model.py    # MLP + LSTM model definitions
@@ -144,7 +153,7 @@ export default function About() {
         </div>
       </div>
 
-      <div className="impact-section animate-in">
+      <div className="card animate-in" style={{ marginTop: 'var(--space-xl)' }}>
         <div className="card-header">
           <span className="card-title">Real-World Impact</span>
         </div>

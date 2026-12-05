@@ -43,20 +43,15 @@ export default function Sidebar({ activePage, onNavigate, isTraining, theme, onT
         {navItems.map((item) => (
           <div
             key={item.id}
-            role="button"
-            tabIndex={0}
             className={`nav-item ${activePage === item.id ? 'active' : ''} ${item.id === 'training' && isTraining ? 'training-active' : ''}`}
             onClick={() => onNavigate(item.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onNavigate(item.id);
-              }
-            }}
           >
             <span>{item.label}</span>
             {item.id === 'training' && isTraining && (
-              <span className="nav-training-badge">Running</span>
+              <span className="nav-training-badge">
+                <span className="nav-training-dot"></span>
+                Running
+              </span>
             )}
           </div>
         ))}
@@ -64,18 +59,7 @@ export default function Sidebar({ activePage, onNavigate, isTraining, theme, onT
 
       {/* Theme Toggle */}
       <div className="theme-toggle-container">
-        <div
-          className="theme-toggle"
-          role="button"
-          tabIndex={0}
-          onClick={onToggleTheme}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onToggleTheme();
-            }
-          }}
-        >
+        <div className="theme-toggle" onClick={onToggleTheme}>
           <div className="theme-toggle-track">
             <div className="theme-toggle-thumb"></div>
           </div>
@@ -87,11 +71,13 @@ export default function Sidebar({ activePage, onNavigate, isTraining, theme, onT
         {/* API status badge removed */}
         {isOnline && (
           <>
-            <div className="status-badge">
-              <span>{mlpLoaded ? 'MLP model loaded' : 'MLP not loaded'}</span>
+            <div className="status-badge" style={{ marginTop: '6px' }}>
+              <span className={`status-dot ${mlpLoaded ? '' : 'offline'}`}></span>
+              <span>{mlpLoaded ? 'MLP Model ✓' : 'MLP Not Loaded'}</span>
             </div>
-            <div className="status-badge">
-              <span>{lstmLoaded ? 'LSTM model loaded' : 'LSTM not loaded'}</span>
+            <div className="status-badge" style={{ marginTop: '4px' }}>
+              <span className={`status-dot ${lstmLoaded ? '' : 'offline'}`}></span>
+              <span>{lstmLoaded ? 'LSTM Model ✓' : 'LSTM Not Loaded'}</span>
             </div>
           </>
         )}
